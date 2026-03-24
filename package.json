@@ -1,0 +1,26 @@
+{
+  "name": "crypto_fund_agent",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js",
+    "start:mock": "USE_MOCK_DATA=true node index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "@atproto/api": "^0.19.4",
+    "@lit-protocol/auth": "^8.2.3",
+    "@lit-protocol/lit-client": "^8.3.1",
+    "@lit-protocol/networks": "^8.4.1",
+    "@lit-protocol/wrapped-keys": "^8.2.1",
+    "dotenv": "^16.3.1",
+    "ethers": "^6.16.0",
+    "mongodb": "^6.3.0",
+    "telegraf": "^4.16.3"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
