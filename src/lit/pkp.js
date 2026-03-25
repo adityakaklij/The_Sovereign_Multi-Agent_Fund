@@ -1,12 +1,49 @@
 /**
  * Lit Protocol PKP - Programmable Key Pair
- * Creates/secures user wallets. When LIT_ENABLED + ETHEREUM_PRIVATE_KEY:
- * mints real PKP for signing. Otherwise creates placeholder for schema.
+ * Creates/secures user wallets. Priority:
+ * 1) DStack create_wallet HTTP API (LIT_DSTACK_* in .env)
+ * 2) On-chain mint when LIT_ENABLED + ETHEREUM_PRIVATE_KEY
+ * 3) Placeholder for schema
  * No React/1inch swaps - signing only when real trades enabled.
  */
 
 const config = require('../../config/constants');
 const User = require('../models/User');
+
+/** @returns {Promise<object | null>} litWallet-shaped object or null if not configured */
+async function fetchDstackLitWallet() {
+  const url = config.LIT_DSTACK_CREATE_WALLET_URL;
+  const key = config.LIT_DSTACK_API_KEY;
+  if (!url || !key) return null;
+  const res = await fetch(url, {
+    method: 'GET',
+    headers: { accept: 'application/json', 'X-Api-Key': key },
+  });
+  const text = await res.text();
+  if (!res.ok) {
+    throw new Error(`LIT_DSTACK create_wallet HTTP ${res.status}: ${text.slice(0, 200)}`);
+  }
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error('LIT_DSTACK create_wallet: invalid JSON');
+  }
+  const raw = data.wallet_address;
+  if (raw == null || typeof raw !== 'string') {
+    throw new Error('LIT_DSTACK create_wallet: missing wallet_address');
+  }
+  const addr = raw.trim();
+  if (!addr) {
+    throw new Error('LIT_DSTACK create_wallet: empty wallet_address');
+  }
+  return {
+    pkpTokenId: 'dstack',
+    pkpPublicKey: null,
+    address: addr,
+    source: 'dstack',
+  };
+}
 
 let litClient = null;
 
@@ -41,7 +78,12 @@ async function createWalletForUser(telegramId) {
   if (user.litWallet) return user.litWallet;
 
   let litWallet = null;
-  if (config.LIT_ENABLED && config.ETHEREUM_PRIVATE_KEY) {
+  try {
+    litWallet = await fetchDstackLitWallet();
+  } catch (e) {
+    console.warn('[Lit] DStack create_wallet:', e.message);
+  }
+  if (!litWallet && config.LIT_ENABLED && config.ETHEREUM_PRIVATE_KEY) {
     if (!litClient) await connect();
     if (litClient) {
       try {
@@ -89,6 +131,7 @@ async function getSignerForUser(telegramId) {
   if (config.SIGNAL_ONLY_MODE) return null;
   const user = await User.findByTelegramId(telegramId);
   if (!user?.litWallet?.pkpTokenId || user.litWallet.placeholder) return null;
+  if (user.litWallet.source === 'dstack') return null;
   if (!litClient) await connect();
   if (!litClient) return null;
   try {

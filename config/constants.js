@@ -71,6 +71,9 @@ module.exports = {
   LIT_ENABLED: process.env.LIT_ENABLED === 'true',
   /** Ethereum private key for Lit PKP minting (needs tstLPX on Chronicle) */
   ETHEREUM_PRIVATE_KEY: process.env.ETHEREUM_PRIVATE_KEY || '',
+  /** DStack (Phala) HTTP API: GET create_wallet returns { wallet_address } — see docs/LIT_DSTACK_WALLET.md */
+  LIT_DSTACK_CREATE_WALLET_URL: process.env.LIT_DSTACK_CREATE_WALLET_URL || '',
+  LIT_DSTACK_API_KEY: process.env.LIT_DSTACK_API_KEY || '',
 
   // ============ SIMULATION MODE ============
   /** Use mock data for testing. Set USE_MOCK_DATA=true for mock (default: false = real APIs) */

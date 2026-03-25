@@ -15,8 +15,25 @@ Scout, Decision, Validator, and Executor. Unlike trading bots that execute hardc
 You configure your risk tolerance, drawdown limits, and target tokens once. After that, the army runs continuously. 
 Monitoring 50+ signals, waking up when markets move, thinking through a response, validating it against your guardrails, and executing all without a single human prompt.
 
+---
+
+## Screenshots
+
+**Telegram: user flow after wallet setup.** Deposit, swap, live portfolio summary, `/address` for the public wallet, and Hypercert “View attestation” links from the bot.
+
+![Telegram — SMAF deposits, portfolio, address, Hypercert link](Images/TG_Wallets.png)
+
+**Lit Protocol wallet dashboard.** PKP wallets created for the account (including API-provisioned wallets).
+
+![Lit Protocol dashboard — wallets in account](Images/Lit_Wallets.png)
+
+
+**Hypercerts — verifiable proof on Hyperscan.** Example `org.hypercerts.claim.activity` record (e.g. trade scope and reasoning) browsable on Hyperscan.
+
+![Hyperscan — Hypercert activity record](Images/HyperCerts.png)
 
 ---
+
 ## Why SMAF Is Different
 
 
@@ -151,36 +168,6 @@ The agent reads and writes ERC-8004 trust signals:
 
 ---
 
-## 📋 Structured Execution Logs
-
-Every agent action produces a structured entry in `agent_log.json`. This proves the agent operated autonomously — not a human pretending.
-
-```json
-// agent_log.json — example entry
-{
-  "timestamp": "2026-03-24T11:42:00Z",
-  "cycle_id": "smaf-cycle-0142",
-  "agent": "executor",
-  "action": "SELL",
-  "token": "ETH/USDC",
-  "signal_score": 78,
-  "llm_reasoning": "ETH showing bearish divergence on 1h chart. BTC dominance rising +1.8%. Reducing ETH exposure from 60% to 30% is consistent with the user's moderate-risk strategy.",
-  "confidence": 74,
-  "validator_result": "PASS",
-  "execution": {
-    "mode": "paper",
-    "amount_usd": 220.50,
-    "slippage_actual_pct": 0.38,
-    "gas_estimate_gwei": 12
-  },
-  "retries": 0,
-  "hypercert_uri": "at://hyperscan.dev/smaf/cert-0142",
-  "erc8004_score_after": 85,
-  "status": "SUCCESS"
-}
-```
-
-Log fields include: `decisions`, `tool_calls`, `retries`, `failures`, `llm_reasoning`, `final_outputs` — covering all required hackathon log fields.
 
 ---
 
@@ -240,7 +227,7 @@ SMAF implements guardrails at **every layer** before any irreversible action:
 | **LLM reasoning**       | Kimi K2.5               | Long-context, multi-signal reasoning for trading decisions |
 | **Persistence**         | MongoDB                 | Portfolio state, trade logs, retry history                 |
 | **Notifications**       | Telegram Bot API        | Zero-friction user interface                               |
-| **Price feeds**         | Chainlink + aggregators | Reliable, manipulation-resistant market data               |
+| **Price feeds**         |  aggregators            | Reliable, manipulation-resistant market data               |
 
 
 

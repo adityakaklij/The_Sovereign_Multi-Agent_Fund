@@ -15,6 +15,17 @@ const hypercert = require('../hypercert/client');
 let bot = null;
 let sendNotificationFn = null;
 
+/**
+ * Address to show users: Lit/DStack or on-chain PKP first (non-placeholder), then EOA, then placeholder lit.
+ * DStack `wallet_address` from the API is stored on `litWallet.address` and must match what we display here.
+ */
+function getPublicAddressForDisplay(user) {
+  const lit = user.litWallet;
+  if (lit?.address && !lit.placeholder) return lit.address;
+  if (user.wallet?.address) return user.wallet.address;
+  return lit?.address || null;
+}
+
 function getBot() {
   if (!config.TELEGRAM_BOT_TOKEN) return null;
   if (bot) return bot;
@@ -344,7 +355,7 @@ function initBot() {
       await ctx.reply('Use /start to create your account.');
       return;
     }
-    let addr = user.wallet?.address || user.litWallet?.address;
+    let addr = getPublicAddressForDisplay(user);
     if (!addr) {
       try {
         const { address, privateKey } = walletGenerator.createWallet();
@@ -461,7 +472,8 @@ function initBot() {
     msg += `Risk: ${p.riskLevel}\n`;
     msg += `Max drawdown: ${p.maxDrawdown}%\n`;
     msg += `Tokens: ${(p.favoriteAssets || []).join(', ')}\n`;
-    msg += `Wallet: ${user.wallet?.address ? user.wallet.address.slice(0, 10) + '...' + user.wallet.address.slice(-6) : 'none'}\n`;
+    const primaryAddr = getPublicAddressForDisplay(user);
+    msg += `Wallet: ${primaryAddr ? primaryAddr.slice(0, 10) + '...' + primaryAddr.slice(-6) : 'none'}\n`;
     msg += `Lit PKP: ${user.litWallet ? (user.litWallet.placeholder ? 'placeholder' : 'active') : 'none'}\n`;
     await ctx.reply(msg, { parse_mode: 'Markdown' });
   });
